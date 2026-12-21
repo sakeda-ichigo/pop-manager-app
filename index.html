@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e6b57">
+<title>POPマネージャー</title>
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="POPマネージャー">
+<meta name="application-name" content="POPマネージャー">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/lite.css">
+</head>
+<body>
+
+<noscript><p class="center">このアプリは、JavaScript をオンにして開いてください。</p></noscript>
+
+<!-- 招待コード -->
+<div class="center" id="gate" hidden>
+  <h1>POPマネージャー</h1>
+  <p class="muted">お買い上げの方にお知らせしている「招待コード」を入れてください。一度入れると、この端末では次から聞きません。</p>
+  <form class="form" id="gateForm" autocomplete="off">
+    <label><span>招待コード</span><input id="gateIn" type="text" name="code" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" required></label>
+    <div class="status" id="gateStatus" role="status" aria-live="polite"></div>
+    <button class="btn primary block" type="submit">入る</button>
+  </form>
+</div>
+
+<!-- アプリ本体 -->
+<div class="wrap" id="app" hidden>
+  <header class="top"><div class="in">
+    <div class="toprow">
+      <span class="apptitle">POPマネージャー</span>
+      <button type="button" class="homebtn" id="homeLink" hidden aria-label="ホームへ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>ホーム</span></button>
+    </div>
+    <div class="modeline"><span class="em" id="shopName"></span></div>
+  </div></header>
+
+  <main>
+    <!-- ホーム -->
+    <section class="screen" id="home" aria-labelledby="th" hidden>
+      <h2 class="homeh">印刷物をつくる</h2>
+      <div class="homegrid">
+        <button type="button" class="homecard" id="goCard"><span class="hc-t" id="th">プライスカード</span><span class="hc-d">商品名と価格を入れて、A4 に並べて印刷</span><span class="hc-s" id="cardSub"></span></button>
+        <button type="button" class="homecard" id="goDeka"><span class="hc-t">でか文字メーカー</span><span class="hc-d">打った文字を、大きく並べて印刷</span></button>
+        <button type="button" class="homecard" id="goPoster"><span class="hc-t">今週のポスター</span><span class="hc-d">おすすめを自由に置いて、1 枚に</span><span class="hc-s" id="posterSub"></span></button>
+        <button type="button" class="homecard" id="goFlyer"><span class="hc-t">白黒チラシ</span><span class="hc-d">黒と白だけのチラシを A4 に</span></button>
+        <button type="button" class="homecard" id="goTz"><span class="hc-t">天吊りPOP</span><span class="hc-d">文字と色だけの、縦長のバナー</span></button>
+      </div>
+      <h2 class="homeh">管理する</h2>
+      <div class="homegrid">
+        <button type="button" class="homecard alt" id="goExp"><span class="hc-t">期限リスト</span><span class="hc-d">貼ったものの期限を忘れない</span><span class="hc-s" id="expSub"></span></button>
+      </div>
+      <button type="button" class="btn-explain" id="howOpen">使い方</button>
+      <div class="navrow"><button type="button" class="btn" id="goSet">設定</button></div>
+    </section>
+
+    <!-- プライスカード -->
+    <section class="screen" id="card" aria-labelledby="tc" hidden>
+      <div class="lead"><h2 id="tc">プライスカード</h2><p>商品名と価格を入れて、カードを作ります。印刷したい枚数を決めて、用紙と並べ方を選びます。</p></div>
+      <button type="button" class="btn primary block" id="cardAdd">カードを足す</button>
+      <h3 class="subh">カードの一覧</h3>
+      <div class="empty" id="cardEmpty" hidden>
+        <p>まだカードがありません。「カードを足す」を押すか、見本を入れて試せます。</p>
+        <p><button type="button" class="btn sm" id="cardSample">見本を入れる</button></p>
+      </div>
+      <ul class="list" id="cardList"></ul>
+      <h3 class="subh">印刷する</h3>
+      <div class="setgrp">
+        <div class="fieldrow"><span>カードの向き</span>
+          <div class="navrow"><select id="cOrient" aria-label="カードの向き"><option value="p">縦</option><option value="l">横</option></select></div></div>
+        <div class="two">
+          <label class="fieldrow"><span>横に並べる数</span><select id="cCols"></select></label>
+          <label class="fieldrow"><span>縦に並べる数</span><select id="cRows"></select></label>
+        </div>
+        <label class="fieldrow"><span>用紙の何マス目から並べるか（途中まで使った紙の続きに）</span><select id="cStart"></select></label>
+        <p class="muted small" id="cHint"></p>
+        <p class="muted small" id="cSum"></p>
+        <button type="button" class="btn primary block" id="cMake">PDF を作る</button>
+        <div class="status" id="cMsg" role="status" aria-live="polite"></div>
+        <div id="cResult" hidden>
+          <div class="pvlist" id="cPreview"></div>
+          <div class="navrow"><button type="button" class="btn primary" id="cShare">共有・保存する</button><button type="button" class="btn" id="cOpen">開く</button><button type="button" class="btn" id="cPrint">印刷する</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- でか文字メーカー -->
+    <section class="screen" id="deka" aria-labelledby="tdk" hidden>
+      <div class="lead"><h2 id="tdk">でか文字メーカー</h2><p>文字を打つと、大きく並べます。</p></div>
+      <div class="setgrp">
+        <label class="fieldrow"><span>文字（改行で行を分けます）</span><textarea id="dekaText" rows="3" maxlength="200" placeholder="例：本日のおすすめ"></textarea></label>
+        <div class="two">
+          <label class="fieldrow"><span>書体</span><select id="dekaStyle"></select></label>
+          <label class="fieldrow"><span>色</span><select id="dekaColor"><option value="black" selected>黒</option><option value="red">赤</option><option value="blue">青</option></select></label>
+        </div>
+        <label class="fieldrow"><span>並べ方</span><select id="dekaLayout"><option value="one" selected>1枚に1文字（いちばん大きく）</option><option value="line">1枚に並べる</option><option value="tileChar">1文字ずつ、何枚かに分けて特大</option><option value="tileAll">言葉全体を、何枚かに分けて特大</option></select></label>
+        <div class="two" id="dekaTileBox" hidden>
+          <label class="fieldrow"><span>横の枚数</span><select id="dekaCols"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <label class="fieldrow"><span>縦の枚数</span><select id="dekaRows"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        </div>
+        <div class="two"><label class="fieldrow"><span>用紙</span><select id="dekaPaper"><option value="A4" selected>A4</option><option value="A3">A3</option></select></label><label class="fieldrow"><span>向き</span><select id="dekaOrient"><option value="portrait" selected>縦</option><option value="landscape">横</option></select></label></div>
+        <p class="muted small" id="dekaHugeHint" hidden>右と下の紙を、点線まで重ねて貼り合わせます（左下に「何段目・何列目」の印）。</p>
+        <p class="muted small" id="dekaTileSize"></p>
+        <p class="muted small" id="dekaSum"></p>
+        <h3 class="subh">見本（1ページ目）</h3>
+        <canvas id="dekaPreview" class="buy-preview"></canvas>
+        <button type="button" class="btn primary block" id="dekaMake">PDF を作る</button>
+        <div class="status" id="dekaMsg" role="status" aria-live="polite"></div>
+        <div id="dekaResult" hidden>
+          <div class="navrow"><button type="button" class="btn primary" id="dekaShare">共有・保存する</button><button type="button" class="btn" id="dekaOpen">開く</button><button type="button" class="btn" id="dekaPrint">印刷する</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 今週のポスター・白黒チラシ・天吊りPOP・期限リスト（中身は app.js が作る） -->
+    <section class="screen" id="poster" hidden></section>
+    <section class="screen" id="flyer" hidden></section>
+    <section class="screen" id="tz" hidden></section>
+    <section class="screen" id="exp" hidden></section>
+
+    <!-- 設定 -->
+    <section class="screen" id="set" aria-labelledby="ts" hidden>
+      <div class="lead"><h2 id="ts">設定</h2></div>
+      <div class="setgrp">
+        <label class="fieldrow"><span>お店の名前（画面の上に出します）</span><input id="shopIn" type="text" maxlength="20" autocomplete="off"></label>
+        <button class="btn primary block" id="shopSave" type="button">保存する</button>
+        <div class="status" id="setStatus" role="status" aria-live="polite"></div>
+      </div>
+      <div class="setgrp" id="backupBox"></div>
+      <div class="setgrp">
+        <h3>この端末のデータ</h3>
+        <p class="muted small">カード・文字・写真・設定は、この端末のこのブラウザの中だけに保存されています。ほかの端末には送られません。</p>
+        <button class="btn" id="dataClear" type="button">この端末のデータを全部消す</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="backdrop" data-close="1"></div>
+  <div class="panel">
+    <div class="phead"><div><div class="ptitle" id="sheetTitle"></div><div class="psub muted" id="sheetSub"></div></div><button class="btn sm" type="button" data-close="1">閉じる</button></div>
+    <div class="pbody" id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div id="printArea" aria-hidden="true"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
